@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
+<title>SOLAR WATCH TIMER</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; height:100dvh; background:#000; overflow:hidden; }
+  body { display:flex; }
+  #left { width:30%; height:100%; height:100dvh; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:10px; background:#000; color:#888; font-family:monospace; font-size:22px; letter-spacing:2px; text-align:left; padding:24px; position:relative; }
+  #left .small { font-size:14px; letter-spacing:2px; }
+  #left .gap { height:14px; }
+  #countDown { line-height:1.6; }
+  #left button { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; }
+  #left button:active, #left button.on { color:#fff; }
+  #left #copyBtn.pilotCopy { position:absolute; left:24px; bottom:24px; }
+  #left .menu button { display:block; margin:6px 0; font-size:22px; }
+  #left input[type=range] { width:180px; max-width:100%; -webkit-appearance:none; appearance:none; height:14px; background:transparent; cursor:pointer; }
+  #left input[type=range]::-webkit-slider-runnable-track { height:1px; background:#888; }
+  #left input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:#888; margin-top:-6.5px; }
+  #left input[type=range]::-moz-range-track { height:1px; background:#888; }
+  #left input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#888; border:0; }
+  #right { width:70%; height:100%; height:100dvh; position:relative; background:#000; overflow:hidden; }
+  #stage { position:absolute; inset:0; background:#000; }
+  #dot, .orbX { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; width:0; height:0; }
+  #dot { box-shadow:0 0 10px 2px rgba(85,85,85,.6); z-index:5; }
+  .orbX { box-shadow:0 0 10px 2px rgba(85,85,85,.6); z-index:10; display:none; }
+  #dateLayer { position:absolute; z-index:12; display:none; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; white-space:nowrap; transform:translateY(-50%); }
+  #hit { position:absolute; inset:0; z-index:15; background:transparent; }
+  #panel { position:absolute; left:50%; bottom:30%; transform:translateX(-50%); display:none; z-index:20; width:auto; max-width:96%; }
+  #panel.show { display:block; }
+  #cycleBtns { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+  .cBtn { background:transparent; border:0; color:#888; font-family:monospace; font-size:11px; letter-spacing:1px; padding:6px 8px; cursor:pointer; }
+  .cBtn.on { color:#fff; }
+  .box { position:fixed; left:16px; bottom:16px; width:300px; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); background:#000; border:1px solid #333; display:none; flex-direction:column; z-index:100; font-family:monospace; color:#888; }
+  .box.show { display:flex; }
+  .boxHead { padding:10px 12px; border-bottom:1px solid #333; font-size:13px; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+  .boxHead button { background:none; border:0; color:#888; cursor:pointer; font-size:16px; }
+  .boxText { padding:12px; font-size:13px; line-height:1.5; }
+  #botMsgs { height:260px; flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.4; }
+  .bBot { color:#888; white-space:pre-line; }
+  .bUser { color:#fff; text-align:right; }
+  #botQuick { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px 12px; flex:0 1 auto; overflow-y:auto; min-height:0; }
+  .bQ { background:none; border:1px solid #333; color:#888; font-family:monospace; font-size:11px; padding:5px 8px; cursor:pointer; }
+  .bQ.opened { color:#fff; border-color:#888; }
+  #yesActionBtn { width:100%; background:none; border:1px solid #333; color:#fff; font-family:monospace; font-size:13px; letter-spacing:2px; padding:8px; cursor:pointer; margin-bottom:8px; }
+  #yesActionBtn:disabled { color:#555; border-color:#222; }
+  #screenStrip { position:fixed; left:0; top:0; width:100%; height:4dvh; display:flex; z-index:200; }
+  #fullOn, #fullOff { width:50%; height:100%; background:transparent; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  @media (max-width:768px) {
+    html, body { height:auto; overflow-y:auto; overflow-x:hidden; }
+    body { flex-direction:column; }
+    #left, #right { width:100%; height:100dvh; min-height:100dvh; flex:none; }
+  }
+</style>
+</head>
+<body>
+<div id="screenStrip"><button id="fullOn" aria-label="fullscreen"></button><button id="fullOff" aria-label="normal screen"></button></div>
+
+<div id="left"></div>
+
+<div id="right">
+  <div id="stage">
+    <div id="dot"></div>
+    <div id="orbSec" class="orbX"></div>
+    <div id="orbMin" class="orbX"></div>
+    <div id="orbHour" class="orbX"></div>
+    <div id="orbMoon" class="orbX"></div>
+    <div id="orbSun" class="orbX"></div>
+    <div id="dateLayer"></div>
+    <div id="hit"></div>
+  </div>
+  <div id="panel"><div id="cycleBtns"></div></div>
+</div>
+
+<div class="box" id="botBox">
+  <div class="boxHead"><span>Proverbs</span><button data-close="botBox">x</button></div>
+  <div id="botMsgs"><div class="bBot">Welcome. This is SOLAR Watch. Choose a question below.</div></div>
+  <div id="botQuick">
+    <button class="bQ" data-q="about solar watch">About SOLAR Watch</button>
+    <button class="bQ" data-q="how use">How use</button>
+    <button class="bQ" data-q="to say yes">To say YES</button>
+    <button class="bQ" data-q="ytb instagram">YTB / INSTAGRAM</button>
+    <button class="bQ" data-q="setting">Setting</button>
+    <button class="bQ" data-q="menu">MENU</button>
+    <button class="bQ" data-q="copyright">Copyright</button>
+  </div>
+</div>
+
+<div class="box" id="copyBox">
+  <div class="boxHead"><span>© copyright</span><button data-close="copyBox">x</button></div>
+  <div class="boxText">© 2026<br>spacewatchbank.eu.org<br>All content, design, code, concept, and the name SOLAR WATCH belong to the author.</div>
+</div>
+
+<div class="box" id="yesBox">
+  <div class="boxHead"><span>To say YES</span><button data-close="yesBox">x</button></div>
+  <div class="boxText">
+    Welcome to SOLAR WATCH online official.<br><br>
+    <button id="yesActionBtn">YES</button>
+    <div id="yesCount">Total YES: 0</div>
+  </div>
+</div>
+
+<script>
+  /* TIME CODE. Administrator sets the opening moment here. */
+  const OPEN_AT = '2026-01-01T00:00:00+01:00';
+
+  if (location.protocol === 'http:' && !['localhost','127.0.0.1'].includes(location.hostname)) {
+    location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+  }
+
+  const left = document.getElementById('left');
+  const stage = document.getElementById('stage');
+  const dot = document.getElementById('dot');
+  const hit = document.getElementById('hit');
+  const panel = document.getElementById('panel');
+  const cycleBtns = document.getElementById('cycleBtns');
+  const dateLayer = document.getElementById('dateLayer');
+  const botBox = document.getElementById('botBox');
+  const botMsgs = document.getElementById('botMsgs');
+  const orbs = {
+    sec: document.getElementById('orbSec'),
+    min: document.getElementById('orbMin'),
+    hour: document.getElementById('orbHour'),
+    moon: document.getElementById('orbMoon'),
+    sun: document.getElementById('orbSun')
+  };
+
+  const openTime = new Date(OPEN_AT).getTime();
+  let page = Date.now() < openTime ? 'PREMIERE' : 'PILOT';
+  let brightness = 0;
+  let show = { sec:true, min:false, hour:false, moon:false, sun:false };
+  let pulseMoving = false;
+  let pulseStart = 0;
+  let dateLayerOn = false;
+
+  function menuHTML() {
+    return '<div class="gap"></div><div class="menu">' +
+      ['UNION','PILOT','DATE'].map(p =>
+        '<button data-page="' + p + '" class="' + (p === page ? 'on' : '') + '">' + p + '</button>'
+      ).join('') + '</div><div class="gap"></div>';
+  }
+
+  function sliderHTML() {
+    return '<input id="brightRange" type="range" min="-30" max="30" value="' + brightness + '">';
+  }
+
+  function renderPanel() {
+    let keys = [];
+    if (page === 'UNION') keys = ['sec','min','hour','moon','sun'];
+    if (page === 'DATE') keys = ['sec','min','hour','moon','sun','date','pulse'];
+    cycleBtns.innerHTML = keys.map(k => {
+      let on = false;
+      if (k === 'pulse') on = pulseMoving;
+      else if (k === 'date') on = dateLayerOn;
+      else on = show[k];
+      return '<button class="cBtn' + (on ? ' on' : '') + '" data-k="' + k + '">' + k.toUpperCase() + '</button>';
+    }).join('');
+    cycleBtns.querySelectorAll('.cBtn').forEach(b => {
+      b.onclick = e => {
+        e.stopPropagation();
+        const k = b.dataset.k;
+        if (k === 'pulse') {
+          pulseMoving = !pulseMoving;
+          if (pulseMoving) pulseStart = performance.now();
+        } else if (k === 'date') {
+          dateLayerOn = !dateLayerOn;
+        } else {
+          show[k] = !show[k];
+        }
+        renderPanel();
+      };
+    });
+  }
+
+  function render() {
+    panel.classList.toggle('show', page === 'UNION' || page === 'DATE');
+    if (page === 'PREMIERE') {
+      left.innerHTML =
+        '<div class="small">Welcome to the Premiere</div>' +
+        '<div>SOLAR WATCH</div>' +
+        '<div class="gap"></div>' +
+        '<div class="small">00:00 1 January 2027</div>' +
+        '<div class="gap"></div>' +
+        '<div class="small">Time remaining</div>' +
+        '<div class="small" id="countDown"></div>' +
+        '<button id="copyBtn" class="pilotCopy">© copyright</button>';
+      bindCommon();
+      tickCount();
+    } else if (page === 'PILOT') {
+      left.innerHTML =
+        '<div class="small">Welcome to</div>' +
+        '<div>SOLAR WATCH</div>' +
+        '<div class="gap"></div>' +
+        '<button id="setupBtn">SETUP</button>' +
+        '<button id="copyBtn" class="pilotCopy">© copyright</button>';
+      document.getElementById('setupBtn').onclick = () => { page = 'UNION'; render(); };
+      bindCommon();
+    } else if (page === 'UNION') {
+      left.innerHTML =
+        '<div>SOLAR WATCH</div><div class="small">Online official</div><div class="gap"></div>' +
+        sliderHTML() +
+        '<div class="gap"></div><button id="yesBtn">To say YES</button>' +
+        menuHTML() +
+        '<button id="proverbBtn">Proverbs</button>' +
+        '<button id="copyBtn">© copyright</button>';
+      document.getElementById('yesBtn').onclick = e => { e.stopPropagation(); document.getElementById('yesBox').classList.toggle('show'); };
+      document.getElementById('proverbBtn').onclick = e => { e.stopPropagation(); botBox.classList.toggle('show'); };
+      bindCommon();
+    } else {
+      left.innerHTML =
+        '<div>SOLAR WATCH</div><div class="small">Online official</div><div class="gap"></div>' +
+        sliderHTML() +
+        menuHTML() +
+        '<button id="copyBtn">© copyright</button>';
+      bindCommon();
+    }
+    renderPanel();
+  }
+
+  function bindCommon() {
+    left.querySelectorAll('[data-page]').forEach(b => {
+      b.onclick = () => { page = b.dataset.page; render(); };
+    });
+    const br = document.getElementById('brightRange');
+    if (br) br.oninput = () => { brightness = parseFloat(br.value); };
+    const cb = document.getElementById('copyBtn');
+    if (cb) cb.onclick = e => { e.stopPropagation(); document.getElementById('copyBox').classList.toggle('show'); };
+  }
+
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); document.getElementById(b.dataset.close).classList.remove('show'); };
+  });
+  document.querySelectorAll('.box').forEach(b => {
+    b.addEventListener('click', e => e.stopPropagation());
+  });
+
+  function addMsg(text, cls) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    botMsgs.appendChild(d);
+    botMsgs.scrollTop = botMsgs.scrollHeight;
+  }
+
+  function botAnswer(q) {
+    const t = q.toLowerCase();
+    if (t.includes('about solar watch')) return 'A visual model of the cycles of time.';
+    if (t.includes('how use')) return 'The use of SOLAR Watch is undertaken at one\'s own responsibility. Content 18+.\n\nSOLAR Watch is an artistic project. The site offers no medical, psychological, financial, or other counsel. The decision concerning use, duration of viewing, and action thereafter rests solely with the visitor.\n\nThe administration bears no responsibility for decisions taken by the visitor upon the basis of the content of this site. The page may be left at any moment.';
+    if (t.includes('to say yes')) return 'The total beneath the YES button remembers your gesture and shows how many of us there are.';
+    if (t.includes('ytb') || t.includes('instagram')) return 'If you have arrived from these channels, welcome to the space of SOLAR Watch.';
+    if (t.includes('setting')) return 'Brightness, the slider at the left.\nTo hide or to show the settings, a press upon the black field.';
+    if (t.includes('menu')) return 'UNION, the base version\nPILOT, the home page\nDATE, the calendar';
+    if (t.includes('copyright')) return '© 2026\nhttp://spacewatchbank.eu.org All content, design, code, concept, and the name SOLAR Watch belong to the author.';
+    return 'SOLAR Watch, online official. The dot. The orbit. The silence. The site simply is.';
+  }
+
+  document.querySelectorAll('.bQ').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      b.classList.add('opened');
+      addMsg(b.textContent, 'bUser');
+      setTimeout(() => addMsg(botAnswer(b.getAttribute('data-q')), 'bBot'), 300);
+    });
+  });
+
+  let yesTotal = 0, yesLocked = false;
+  try { yesTotal = parseInt(localStorage.getItem('sw_yes_count') || '0', 10) || 0; } catch(e) {}
+  const yesCount = document.getElementById('yesCount');
+  const yesActionBtn = document.getElementById('yesActionBtn');
+  yesCount.textContent = 'Total YES: ' + yesTotal;
+  yesActionBtn.onclick = e => {
+    e.stopPropagation();
+    if (yesLocked) return;
+    yesLocked = true; yesActionBtn.disabled = true;
+    yesTotal++;
+    try { localStorage.setItem('sw_yes_count', String(yesTotal)); } catch(err) {}
+    yesCount.textContent = 'Total YES: ' + yesTotal;
+  };
+
+  let timeOffset = 0, moonPhaseServer = null;
+  async function syncInternet() {
+    try {
+      const r = await fetch('https://worldtimeapi.org/api/timezone/Europe/Amsterdam');
+      const j = await r.json();
+      timeOffset = new Date(j.datetime).getTime() - Date.now();
+    } catch(e) { timeOffset = 0; }
+    try {
+      const r2 = await fetch('https://api.open-meteo.com/v1/forecast?latitude=52.3676&longitude=4.9041&daily=moon_phase&timezone=Europe%2FAmsterdam&forecast_days=1');
+      const j2 = await r2.json();
+      if (j2.daily && j2.daily.moon_phase) moonPhaseServer = j2.daily.moon_phase[0];
+    } catch(e) { moonPhaseServer = null; }
+  }
+  syncInternet(); setInterval(syncInternet, 600000);
+  const nowSynced = () => new Date(Date.now() + timeOffset);
+
+  function tickCount() {
+    if (page !== 'PREMIERE') return;
+    const diff = openTime - nowSynced().getTime();
+    if (diff <= 0) { page = 'PILOT'; render(); return; }
+    const s = Math.floor(diff / 1000);
+    const parts = [
+      [Math.floor(s / 86400), 'day'],
+      [Math.floor(s % 86400 / 3600), 'hour'],
+      [Math.floor(s % 3600 / 60), 'minute'],
+      [s % 60, 'second']
+    ];
+    const el = document.getElementById('countDown');
+    if (el) el.innerHTML = parts.map(p => p[0] + ' ' + p[1] + (p[0] === 1 ? '' : 's')).join('<br>');
+  }
+  setInterval(tickCount, 250);
+
+  hit.addEventListener('click', e => {
+    e.stopPropagation();
+    if (page === 'UNION' || page === 'DATE') panel.classList.toggle('show');
+  });
+  panel.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', e => {
+    if (!e.target.isConnected) return;
+    if (e.target.closest('#left') || e.target.closest('#panel')) return;
+    panel.classList.remove('show');
+  });
+
+  document.getElementById('fullOn').onclick = e => {
+    e.stopPropagation();
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().catch(() => {});
+  };
+  document.getElementById('fullOff').onclick = e => {
+    e.stopPropagation();
+    if (document.fullscreenElement && document.exitFullscreen)
+      document.exitFullscreen().catch(() => {});
+  };
+
+  function placeOrb(el, angle, orbitR, cx, cy, size) {
+    el.style.width = size + 'px'; el.style.height = size + 'px';
+    el.style.left = (cx + Math.cos(angle) * orbitR) + 'px';
+    el.style.top  = (cy + Math.sin(angle) * orbitR) + 'px';
+  }
+
+  const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+  function frame(now) {
+    const rect = stage.getBoundingClientRect();
+    const minSide = Math.min(rect.width, rect.height);
+    const maxSize = 0.80 * minSide;
+    const baseSize = 0.07 * maxSize;
+    const orbitR = 1.10 * (maxSize / 2);
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const dt = nowSynced();
+
+    let pulseValue = 75;
+    if (page === 'DATE') pulseValue = 50;
+
+    const g = Math.max(0, Math.min(255, Math.round(85 * (pulseValue / 50) * (1 + brightness / 100))));
+    const c = 'rgb(' + g + ',' + g + ',' + g + ')';
+
+    let dotSize = baseSize;
+    if (page === 'PILOT' || page === 'PREMIERE') dotSize = maxSize;
+    if (page === 'DATE' && pulseMoving) {
+      const t = ((now - pulseStart) / 1000) % 60;
+      const phase = t < 30 ? t / 30 : 1 - (t - 30) / 30;
+      dotSize = phase * maxSize;
+    }
+
+    dot.style.display = 'block';
+    dot.style.width = dotSize + 'px'; dot.style.height = dotSize + 'px';
+    dot.style.left = cx + 'px'; dot.style.top = cy + 'px';
+    dot.style.background = c;
+    dot.style.boxShadow = (page === 'PILOT' || page === 'PREMIERE')
+      ? '0 0 60px 20px rgba(' + g + ',' + g + ',' + g + ',0.35)'
+      : '0 0 10px 2px rgba(' + g + ',' + g + ',' + g + ',0.6)';
+
+    if (page === 'DATE' && dateLayerOn) {
+      dateLayer.style.display = 'block';
+      dateLayer.style.left = (cx + baseSize) + 'px';
+      dateLayer.style.top = cy + 'px';
+      dateLayer.textContent =
+        String(dt.getDate()).padStart(2, '0') + ' ' + DAYS[dt.getDay()] + ' ' + MONTHS[dt.getMonth()];
+    } else {
+      dateLayer.style.display = 'none';
+    }
+
+    const angles = {
+      sec:  ((dt.getSeconds() + dt.getMilliseconds()/1000) / 60) * Math.PI * 2 - Math.PI/2,
+      min:  ((dt.getMinutes() + dt.getSeconds()/60) / 60) * Math.PI * 2 - Math.PI/2,
+      hour: (((dt.getHours() % 12) + dt.getMinutes()/60) / 12) * Math.PI * 2 - Math.PI/2
+    };
+    let moonFrac = moonPhaseServer;
+    if (moonFrac === null) {
+      const days = (dt.getTime() - Date.UTC(2000,0,6,18,14)) / 86400000;
+      moonFrac = (((days % 29.0) + 29.0) % 29.0) / 29.0;
+    }
+    angles.moon = moonFrac * Math.PI * 2 + Math.PI/2;
+    let dayOfYear = (dt.getTime() - Date.UTC(dt.getFullYear(), 11, 22)) / 86400000;
+    if (dayOfYear < 0) dayOfYear += 365;
+    angles.sun = ((dayOfYear % 365) / 365) * Math.PI * 2 + Math.PI/2;
+
+    Object.keys(orbs).forEach(k => {
+      const el = orbs[k];
+      if (page === 'PREMIERE' || !show[k]) { el.style.display = 'none'; return; }
+      el.style.display = 'block';
+      el.style.background = c;
+      el.style.boxShadow = '0 0 10px 2px rgba(' + g + ',' + g + ',' + g + ',0.6)';
+      placeOrb(el, angles[k], orbitR, cx, cy, baseSize);
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  render();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
