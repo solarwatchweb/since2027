@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; img-src 'self' https: data:[STRIPPED] connect-src https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
 <title>SOLAR WATCH TIMER</title>
 <style>
     * { margin:0; padding:0; box-sizing:border-box; }
@@ -13,6 +13,8 @@
   #left .small { font-size:14px; letter-spacing:2px; }
   #left .gap { height:14px; }
   #countDown { line-height:1.6; }
+  #countDown .num { color:#fff; text-shadow:0 0 8px rgba(255,255,255,.55); }
+  #countDown .num.zero { color:#888; text-shadow:none; }
   #left button { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; }
   #left button:active, #left button.on { color:#fff; }
   #left #copyBtn.pilotCopy { position:absolute; left:24px; bottom:24px; }
@@ -38,9 +40,12 @@
   .box.show { display:flex; }
   .boxHead { padding:10px 12px; border-bottom:1px solid #333; font-size:13px; letter-spacing:2px; display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
   .boxHead button { background:none; border:0; color:#888; cursor:pointer; font-size:16px; }
-  .boxText { padding:12px; font-size:13px; line-height:1.5; }
+  .boxText { padding:12px; font-size:13px; line-height:1.5; overflow-wrap:break-word; }
+  #langPairs { padding:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; }
+  #langPairs button { background:none; border:0; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; cursor:pointer; padding:0; text-align:left; }
+  #langPairs button.on { color:#fff; }
   #botMsgs { height:260px; flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.4; }
-  .bBot { color:#888; white-space:pre-line; }
+  .bBot { color:#888; white-space:pre-line; overflow-wrap:break-word; }
   .bUser { color:#fff; text-align:right; }
   #botQuick { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px 12px; flex:0 1 auto; overflow-y:auto; min-height:0; }
   .bQ { background:none; border:1px solid #333; color:#888; font-family:monospace; font-size:11px; padding:5px 8px; cursor:pointer; }
@@ -49,6 +54,7 @@
   #yesActionBtn:disabled { color:#555; border-color:#222; }
   #screenStrip { position:fixed; left:0; top:0; width:100%; height:4dvh; display:flex; z-index:200; }
   #fullOn, #fullOff { width:50%; height:100%; background:transparent; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #signature { position:fixed; right:24px; bottom:24px; z-index:50; color:#888; font-family:monospace; font-size:12px; letter-spacing:2px; pointer-events:none; }
   @media (max-width:768px) {
     html, body { height:auto; overflow-y:auto; overflow-x:hidden; }
     body { flex-direction:column; }
@@ -58,6 +64,7 @@
 </head>
 <body>
 <div id="screenStrip"><button id="fullOn" aria-label="fullscreen"></button><button id="fullOff" aria-label="normal screen"></button></div>
+<div id="signature">Ksenos</div>
 
 <div id="left"></div>
 
@@ -75,41 +82,274 @@
   <div id="panel"><div id="cycleBtns"></div></div>
 </div>
 
-<div class="box" id="botBox">
-  <div class="boxHead"><span>Proverbs</span><button data-close="botBox">x</button></div>
-  <div id="botMsgs"><div class="bBot">Welcome. This is SOLAR Watch. Choose a question below.</div></div>
-  <div id="botQuick">
-    <button class="bQ" data-q="about solar watch">About SOLAR Watch</button>
-    <button class="bQ" data-q="how use">How use</button>
-    <button class="bQ" data-q="to say yes">To say YES</button>
-    <button class="bQ" data-q="ytb instagram">YTB / INSTAGRAM</button>
-    <button class="bQ" data-q="setting">Setting</button>
-    <button class="bQ" data-q="menu">MENU</button>
-    <button class="bQ" data-q="copyright">Copyright</button>
+<div class="box" id="langBox">
+  <div class="boxHead"><span>TRANSLATE</span><button data-close="langBox">x</button></div>
+  <div id="langPairs">
+    <button data-lang="nl">NL</button><button data-lang="en">EN</button>
+    <button data-lang="uk">UK</button><button data-lang="ru">RU</button>
+    <button data-lang="he">HE</button><button data-lang="ar">AR</button>
+    <button data-lang="ja">JA</button><button data-lang="zh">ZH</button>
+    <button data-lang="ur">UR</button><button data-lang="hi">HI</button>
+    <button data-lang="pt">PT</button><button data-lang="es">ES</button>
+    <button data-lang="it">IT</button><button data-lang="fr">FR</button>
+    <button data-lang="da">DA</button><button data-lang="de">DE</button>
   </div>
+</div>
+
+<div class="box" id="botBox">
+  <div class="boxHead"><span id="botTitle">Proverbs</span><button data-close="botBox">x</button></div>
+  <div id="botMsgs"></div>
+  <div id="botQuick"></div>
 </div>
 
 <div class="box" id="copyBox">
   <div class="boxHead"><span>© copyright</span><button data-close="copyBox">x</button></div>
-  <div class="boxText">© 2026<br>spacewatchbank.eu.org<br>All content, design, code, concept, and the name SOLAR WATCH belong to the author.</div>
+  <div class="boxText">© 2026<br>https://solarwatchweb.github.io/since2027/<br>All content, design, code, concept, translations, and the name SOLAR WATCH in all its languages belong to the author, Ksenos.</div>
 </div>
 
 <div class="box" id="yesBox">
-  <div class="boxHead"><span>To say YES</span><button data-close="yesBox">x</button></div>
+  <div class="boxHead"><span id="yesTitle">To say YES</span><button data-close="yesBox">x</button></div>
   <div class="boxText">
-    Welcome to SOLAR WATCH online official.<br><br>
+    <span id="yesWelcome">Welcome to SOLAR WATCH online official.</span><br><br>
     <button id="yesActionBtn">YES</button>
     <div id="yesCount">Total YES: 0</div>
   </div>
 </div>
 
 <script>
-  /* TIME CODE. Administrator sets the opening moment here. */
   const OPEN_AT = '2026-01-01T00:00:00+01:00';
 
   if (location.protocol === 'http:' && !['localhost','127.0.0.1'].includes(location.hostname)) {
     location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   }
+
+  /* Signature: EN Ksenos, other languages Xenos in their alphabet.
+     Copyright is English only, never translated. */
+  const SIGN_I18N = {
+    nl:'Xenos', en:'Ksenos', uk:'Ксенос', ru:'Ксенос',
+    he:'קסנוס', ar:'كسينوس', ja:'クセノス', zh:'克塞诺斯',
+    ur:'کسینوس', hi:'क्सेनोस', pt:'Xenos', es:'Xenos',
+    it:'Xenos', fr:'Xenos', da:'Xenos', de:'Xenos'
+  };
+  const COPY_TEXT = '© 2026\nhttps://solarwatchweb.github.io/since2027/\nAll content, design, code, concept, translations, and the name SOLAR WATCH in all its languages belong to the author, Ksenos.';
+
+  /* TRANSLATE. English is the arbitrator. Pairs, smaller language first.
+     No translation: TRANSLATE, Online official, UNION, PILOT, DATE, Copyright. */
+  const I18N = {
+    nl:{name:'Zonnewijzer',setup:'OPSTELLING',btn:{sec:'Seconde',min:'Minuut',hour:'Uur',moon:'Maan',sun:'Zon',date:'Datum',pulse:'Puls'},
+        yes:{t:'JA zeggen',w:'Welkom bij Zonnewijzer online official.',y:'JA',total:'Totaal JA'}},
+    en:{name:'SOLAR WATCH',setup:'SETUP',btn:{sec:'Second',min:'Minute',hour:'Hour',moon:'Moon',sun:'Sun',date:'Date',pulse:'Pulse'},
+        yes:{t:'To say YES',w:'Welcome to SOLAR WATCH online official.',y:'YES',total:'Total YES'}},
+    uk:{name:'Сонячний годинник',setup:'НАЛАШТУВАННЯ',btn:{sec:'Секунда',min:'Хвилина',hour:'Година',moon:'Місяць',sun:'Сонце',date:'Дата',pulse:'Пульс'},
+        yes:{t:'Сказати ТАК',w:'Ласкаво просимо до Сонячного годинника online official.',y:'ТАК',total:'Разом ТАК'}},
+    ru:{name:'Солнечные часы',setup:'НАСТРОЙКА',btn:{sec:'Секунда',min:'Минута',hour:'Час',moon:'Луна',sun:'Солнце',date:'Дата',pulse:'Пульс'},
+        yes:{t:'Сказать ДА',w:'Добро пожаловать в Солнечные часы online official.',y:'ДА',total:'Всего ДА'}},
+    he:{name:'שעון שמש',setup:'הגדרה',btn:{sec:'שנייה',min:'דקה',hour:'שעה',moon:'ירח',sun:'שמש',date:'תאריך',pulse:'דופק'},
+        yes:{t:'לומר כן',w:'ברוכים הבאים לשעון שמש online official.',y:'כן',total:'סך כן'}},
+    ar:{name:'ساعة شمسية',setup:'إعداد',btn:{sec:'ثانية',min:'دقيقة',hour:'ساعة',moon:'قمر',sun:'شمس',date:'تاريخ',pulse:'نبض'},
+        yes:{t:'قول نعم',w:'مرحباً بك في الساعة الشمسية online official.',y:'نعم',total:'مجموع نعم'}},
+    ja:{name:'日時計',setup:'設定',btn:{sec:'秒',min:'分',hour:'時',moon:'月',sun:'太陽',date:'日付',pulse:'脈拍'},
+        yes:{t:'はいと言う',w:'日時計 online official へようこそ。',y:'はい',total:'はい合計'}},
+    zh:{name:'日晷',setup:'设置',btn:{sec:'秒',min:'分钟',hour:'小时',moon:'月亮',sun:'太阳',date:'日期',pulse:'脉搏'},
+        yes:{t:'说是',w:'欢迎来到日晷 online official。',y:'是',total:'是总计'}},
+    ur:{name:'دھوپ گھڑی',setup:'ترتیب',btn:{sec:'سیکنڈ',min:'منٹ',hour:'گھنٹہ',moon:'چاند',sun:'سورج',date:'تاریخ',pulse:'نبض'},
+        yes:{t:'ہاں کہنا',w:'دھوپ گھڑی online official میں خوش آمدید۔',y:'ہاں',total:'کل ہاں'}},
+    hi:{name:'धूप घड़ी',setup:'सेटअप',btn:{sec:'सेकंड',min:'मिनट',hour:'घंटा',moon:'चंद्रमा',sun:'सूर्य',date:'तिथि',pulse:'नाड़ी'},
+        yes:{t:'हाँ कहना',w:'धूप घड़ी online official में स्वागत है।',y:'हाँ',total:'कुल हाँ'}},
+    pt:{name:'Relógio de sol',setup:'CONFIGURAR',btn:{sec:'Segundo',min:'Minuto',hour:'Hora',moon:'Lua',sun:'Sol',date:'Data',pulse:'Pulso'},
+        yes:{t:'Dizer SIM',w:'Bem-vindo ao Relógio de sol online official.',y:'SIM',total:'Total SIM'}},
+    es:{name:'Reloj de sol',setup:'CONFIGURAR',btn:{sec:'Segundo',min:'Minuto',hour:'Hora',moon:'Luna',sun:'Sol',date:'Fecha',pulse:'Pulso'},
+        yes:{t:'Decir SÍ',w:'Bienvenido al Reloj de sol online official.',y:'SÍ',total:'Total SÍ'}},
+    it:{name:'Meridiana',setup:'IMPOSTAZIONE',btn:{sec:'Secondo',min:'Minuto',hour:'Ora',moon:'Luna',sun:'Sole',date:'Data',pulse:'Polso'},
+        yes:{t:'Dire SÌ',w:'Benvenuto nella Meridiana online official.',y:'SÌ',total:'Totale SÌ'}},
+    fr:{name:'Cadran solaire',setup:'RÉGLAGE',btn:{sec:'Seconde',min:'Minute',hour:'Heure',moon:'Lune',sun:'Soleil',date:'Date',pulse:'Pouls'},
+        yes:{t:'Dire OUI',w:'Bienvenue au Cadran solaire online official.',y:'OUI',total:'Total OUI'}},
+    da:{name:'Solur',setup:'OPSÆTNING',btn:{sec:'Sekund',min:'Minut',hour:'Time',moon:'Måne',sun:'Sol',date:'Dato',pulse:'Puls'},
+        yes:{t:'At sige JA',w:'Velkommen til Soluret online official.',y:'JA',total:'Total JA'}},
+    de:{name:'Sonnenuhr',setup:'EINRICHTUNG',btn:{sec:'Sekunde',min:'Minute',hour:'Stunde',moon:'Mond',sun:'Sonne',date:'Datum',pulse:'Puls'},
+        yes:{t:'JA sagen',w:'Willkommen zur Sonnenuhr online official.',y:'JA',total:'Gesamt JA'}}
+  };
+
+  const W_I18N = {
+    nl:['Welkom bij','sinds 2027'], en:['Welcome to','since 2027'],
+    uk:['Ласкаво просимо до','з 2027'], ru:['Добро пожаловать в','с 2027'],
+    he:['ברוכים הבאים אל','מאז 2027'], ar:['مرحباً بك في','منذ 2027'],
+    ja:['ようこそ','2027年から'], zh:['欢迎来到','自2027年起'],
+    ur:['خوش آمدید','2027 سے'], hi:['स्वागत है','2027 से'],
+    pt:['Bem-vindo ao','desde 2027'], es:['Bienvenido al','desde 2027'],
+    it:['Benvenuto nella','dal 2027'], fr:['Bienvenue au','depuis 2027'],
+    da:['Velkommen til','siden 2027'], de:['Willkommen zur','seit 2027']
+  };
+
+  const PREM_I18N = {
+    nl:{w:'Welkom bij de Première',d:'00:00 1 januari 2027',wish:'Doe een wens voor nul.',r:'Resterende tijd',u:['dag','dagen','uur','uren','minuut','minuten','seconde','seconden']},
+    en:{w:'Welcome to the Premiere',d:'00:00 1 January 2027',wish:'Make a wish before zero.',r:'Time remaining',u:['day','days','hour','hours','minute','minutes','second','seconds']},
+    uk:{w:'Ласкаво просимо на Прем\'єру',d:'00:00 1 січня 2027',wish:'Загадайте бажання до нуля.',r:'Залишилося часу',u:['день','днів','година','годин','хвилина','хвилин','секунда','секунд']},
+    ru:{w:'Добро пожаловать на Премьеру',d:'00:00 1 января 2027',wish:'Загадайте желание до нуля.',r:'Осталось времени',u:['день','дней','час','часов','минута','минут','секунда','секунд']},
+    he:{w:'ברוכים הבאים לבכורה',d:'00:00 1 בינואר 2027',wish:'הביעו משאלה לפני האפס.',r:'הזמן שנותר',u:['יום','ימים','שעה','שעות','דקה','דקות','שנייה','שניות']},
+    ar:{w:'مرحباً بكم في العرض الأول',d:'00:00 1 يناير 2027',wish:'تمنَّ أمنية قبل الصفر.',r:'الوقت المتبقي',u:['يوم','أيام','ساعة','ساعات','دقيقة','دقائق','ثانية','ثوانٍ']},
+    ja:{w:'プレミアへようこそ',d:'00:00 2027年1月1日',wish:'ゼロの前に願いを。',r:'残り時間',u:['日','日','時間','時間','分','分','秒','秒']},
+    zh:{w:'欢迎来到首映',d:'00:00 2027年1月1日',wish:'在零之前许个愿。',r:'剩余时间',u:['天','天','小时','小时','分钟','分钟','秒','秒']},
+    ur:{w:'پریمیئر میں خوش آمدید',d:'00:00 1 جنوری 2027',wish:'صفر سے پہلے خواہش کریں۔',r:'باقی وقت',u:['دن','دن','گھنٹہ','گھنٹے','منٹ','منٹ','سیکنڈ','سیکنڈ']},
+    hi:{w:'प्रीमियर में स्वागत है',d:'00:00 1 जनवरी 2027',wish:'शून्य से पहले इच्छा करें।',r:'शेष समय',u:['दिन','दिन','घंटा','घंटे','मिनट','मिनट','सेकंड','सेकंड']},
+    pt:{w:'Bem-vindo à Estreia',d:'00:00 1 de janeiro de 2027',wish:'Faça um desejo antes do zero.',r:'Tempo restante',u:['dia','dias','hora','horas','minuto','minutos','segundo','segundos']},
+    es:{w:'Bienvenido al Estreno',d:'00:00 1 de enero de 2027',wish:'Pide un deseo antes del cero.',r:'Tiempo restante',u:['día','días','hora','horas','minuto','minutos','segundo','segundos']},
+    it:{w:'Benvenuto alla Prima',d:'00:00 1 gennaio 2027',wish:'Esprimi un desiderio prima dello zero.',r:'Tempo rimanente',u:['giorno','giorni','ora','ore','minuto','minuti','secondo','secondi']},
+    fr:{w:'Bienvenue à la Première',d:'00:00 1 janvier 2027',wish:'Faites un vœu avant zéro.',r:'Temps restant',u:['jour','jours','heure','heures','minute','minutes','seconde','secondes']},
+    da:{w:'Velkommen til Premieren',d:'00:00 1. januar 2027',wish:'Ønsk noget før nul.',r:'Tid tilbage',u:['dag','dage','time','timer','minut','minutter','sekund','sekunder']},
+    de:{w:'Willkommen zur Premiere',d:'00:00 1. Januar 2027',wish:'Wünschen Sie sich etwas vor der Null.',r:'Verbleibende Zeit',u:['Tag','Tage','Stunde','Stunden','Minute','Minuten','Sekunde','Sekunden']}
+  };
+
+  /* PROVERBS. Copyright answer is COPY_TEXT, English only, in every language. */
+  const BOT_I18N = {
+  en:{t:'Proverbs',w:'Welcome. This is SOLAR Watch. Choose a question below.',
+    q:['About SOLAR Watch','How use','To say YES','YTB / INSTAGRAM','Setting','MENU','Copyright'],
+    a:['A visual model of the cycles of time.',
+       'The use of SOLAR Watch is undertaken at one\'s own responsibility. Content 18+.\n\nSOLAR Watch is an artistic project. The site offers no medical, psychological, financial, or other counsel. The decision concerning use, duration of viewing, and action thereafter rests solely with the visitor.\n\nThe administration bears no responsibility for decisions taken by the visitor upon the basis of the content of this site. The page may be left at any moment.',
+       'The total beneath the YES button remembers your gesture and shows how many of us there are.',
+       'If you have arrived from these channels, welcome to the space of SOLAR Watch.',
+       '- Brightness: the slider on the left.\n- Hide or show the clock settings: press the black field.\n- Full screen: press at the top left. To return to normal screen: press at the top right.',
+       'UNION, the base version\nPILOT, the home page\nDATE, the calendar',
+       COPY_TEXT]},
+  nl:{t:'Spreuken',w:'Welkom. Dit is de Zonnewijzer. Kies een vraag hieronder.',
+    q:['Over de Zonnewijzer','Hoe te gebruiken','JA zeggen','YTB / INSTAGRAM','Instellingen','MENU','Copyright'],
+    a:['Een visueel model van de cycli van de tijd.',
+       'Het gebruik van de Zonnewijzer is op eigen verantwoordelijkheid. Inhoud 18+.\n\nDe Zonnewijzer is een artistiek project. De site geeft geen medisch, psychologisch, financieel of ander advies. De beslissing over gebruik, kijkduur en handelen daarna ligt alleen bij de bezoeker.\n\nDe administratie is niet verantwoordelijk voor beslissingen van de bezoeker op basis van de inhoud van deze site. De pagina kan op elk moment worden verlaten.',
+       'Het totaal onder de JA-knop onthoudt uw gebaar en toont met hoeveel wij zijn.',
+       'Als u via deze kanalen bent gekomen, welkom in de ruimte van de Zonnewijzer.',
+       '- Helderheid: de schuif links.\n- Klokinstellingen verbergen of tonen: druk op het zwarte veld.\n- Volledig scherm: druk linksboven. Terug naar normaal scherm: druk rechtsboven.',
+       'UNION, de basisversie\nPILOT, de startpagina\nDATE, de kalender',
+       COPY_TEXT]},
+  uk:{t:'Прислів\'я',w:'Ласкаво просимо. Це Сонячний годинник. Оберіть питання нижче.',
+    q:['Про Сонячний годинник','Як користуватися','Сказати ТАК','YTB / INSTAGRAM','Налаштування','MENU','Copyright'],
+    a:['Візуальна модель циклів часу.',
+       'Користування Сонячним годинником здійснюється на власну відповідальність. Контент 18+.\n\nСонячний годинник є мистецьким проєктом. Сайт не дає медичних, психологічних, фінансових чи інших порад. Рішення щодо користування, тривалості перегляду та дій після цього належить лише відвідувачу.\n\nАдміністрація не несе відповідальності за рішення відвідувача на основі змісту цього сайту. Сторінку можна залишити будь-якої миті.',
+       'Сума під кнопкою ТАК пам\'ятає ваш жест і показує, скільки нас.',
+       'Якщо ви прийшли з цих каналів, ласкаво просимо до простору Сонячного годинника.',
+       '- Яскравість: повзунок ліворуч.\n- Сховати або показати налаштування годинника: натисніть чорне поле.\n- Повний екран: натисніть угорі ліворуч. Повернутися до звичайного екрана: натисніть угорі праворуч.',
+       'UNION, базова версія\nPILOT, головна сторінка\nDATE, календар',
+       COPY_TEXT]},
+  ru:{t:'Притчи',w:'Добро пожаловать. Это Солнечные часы. Выберите вопрос ниже.',
+    q:['О Солнечных часах','Как пользоваться','Сказать ДА','YTB / INSTAGRAM','Настройки','MENU','Copyright'],
+    a:['Визуальная модель циклов времени.',
+       'Пользование Солнечными часами осуществляется на собственную ответственность. Контент 18+.\n\nСолнечные часы являются художественным проектом. Сайт не даёт медицинских, психологических, финансовых или иных советов. Решение о пользовании, длительности просмотра и действиях после этого принадлежит только посетителю.\n\nАдминистрация не несёт ответственности за решения посетителя на основе содержания этого сайта. Страницу можно покинуть в любой момент.',
+       'Сумма под кнопкой ДА помнит ваш жест и показывает, сколько нас.',
+       'Если вы пришли с этих каналов, добро пожаловать в пространство Солнечных часов.',
+       '- Яркость: ползунок слева.\n- Скрыть или показать настройки часов: нажмите чёрное поле.\n- Полный экран: нажмите вверху слева. Вернуться к обычному экрану: нажмите вверху справа.',
+       'UNION, базовая версия\nPILOT, главная страница\nDATE, календарь',
+       COPY_TEXT]},
+  he:{t:'משלים',w:'ברוכים הבאים. זה שעון שמש. בחרו שאלה למטה.',
+    q:['על שעון שמש','איך להשתמש','לומר כן','YTB / INSTAGRAM','הגדרות','MENU','Copyright'],
+    a:['מודל חזותי של מחזורי הזמן.',
+       'השימוש בשעון שמש הוא על אחריות המשתמש בלבד. תוכן 18+.\n\nשעון שמש הוא פרויקט אמנותי. האתר אינו נותן ייעוץ רפואי, פסיכולוגי, כלכלי או אחר. ההחלטה על השימוש, משך הצפייה והפעולה לאחר מכן היא של המבקר בלבד.\n\nההנהלה אינה אחראית להחלטות המבקר על בסיס תוכן האתר. ניתן לעזוב את הדף בכל רגע.',
+       'הסכום מתחת לכפתור כן זוכר את המחווה שלכם ומראה כמה אנחנו.',
+       'אם הגעתם מערוצים אלה, ברוכים הבאים למרחב של שעון שמש.',
+       '- בהירות: המחוון משמאל.\n- הסתרה או הצגה של הגדרות השעון: לחצו על השדה השחור.\n- מסך מלא: לחצו למעלה משמאל. חזרה למסך רגיל: לחצו למעלה מימין.',
+       'UNION, הגרסה הבסיסית\nPILOT, דף הבית\nDATE, לוח השנה',
+       COPY_TEXT]},
+  ar:{t:'أمثال',w:'مرحباً. هذه هي الساعة الشمسية. اختر سؤالاً أدناه.',
+    q:['عن الساعة الشمسية','كيفية الاستخدام','قول نعم','YTB / INSTAGRAM','الإعدادات','MENU','Copyright'],
+    a:['نموذج بصري لدورات الزمن.',
+       'استخدام الساعة الشمسية على مسؤولية المستخدم وحده. المحتوى 18+.\n\nالساعة الشمسية مشروع فني. الموقع لا يقدم مشورة طبية أو نفسية أو مالية أو غيرها. قرار الاستخدام ومدة المشاهدة والتصرف بعد ذلك يعود إلى الزائر وحده.\n\nالإدارة غير مسؤولة عن قرارات الزائر بناءً على محتوى هذا الموقع. يمكن مغادرة الصفحة في أي لحظة.',
+       'المجموع أسفل زر نعم يتذكر إيماءتك ويُظهر عددنا.',
+       'إذا جئت من هذه القنوات، مرحباً بك في فضاء الساعة الشمسية.',
+       '- السطوع: المنزلق على اليسار.\n- إخفاء أو إظهار إعدادات الساعة: اضغط الحقل الأسود.\n- ملء الشاشة: اضغط أعلى اليسار. العودة إلى الشاشة العادية: اضغط أعلى اليمين.',
+       'UNION، النسخة الأساسية\nPILOT، الصفحة الرئيسية\nDATE، التقويم',
+       COPY_TEXT]},
+  ja:{t:'ことわざ',w:'ようこそ。日時計です。下の質問を選んでください。',
+    q:['日時計について','使い方','はいと言う','YTB / INSTAGRAM','設定','MENU','Copyright'],
+    a:['時間の周期の視覚モデルです。',
+       '日時計の使用は自己責任です。コンテンツは18歳以上向けです。\n\n日時計は芸術プロジェクトです。このサイトは医療、心理、金融、その他の助言を与えません。使用、視聴時間、その後の行動の決定は訪問者だけのものです。\n\n管理者は、このサイトの内容に基づく訪問者の決定に責任を負いません。ページはいつでも離れることができます。',
+       'はいボタンの下の合計は、あなたの身振りを覚え、私たちが何人いるかを示します。',
+       'これらのチャンネルから来たなら、日時計の空間へようこそ。',
+       '- 明るさ: 左のスライダー。\n- 時計の設定を隠す、または表示する: 黒い面を押してください。\n- 全画面: 左上を押してください。通常画面に戻る: 右上を押してください。',
+       'UNION、基本版\nPILOT、ホームページ\nDATE、カレンダー',
+       COPY_TEXT]},
+  zh:{t:'谚语',w:'欢迎。这是日晷。请选择下面的问题。',
+    q:['关于日晷','如何使用','说是','YTB / INSTAGRAM','设置','MENU','Copyright'],
+    a:['时间周期的视觉模型。',
+       '使用日晷由使用者自行负责。内容为18岁以上。\n\n日晷是一个艺术项目。本站不提供医疗、心理、金融或其他建议。使用、观看时长以及之后行动的决定只属于访客。\n\n管理方不对访客基于本站内容作出的决定负责。可以随时离开页面。',
+       '是按钮下方的总数记住您的手势，并显示我们有多少人。',
+       '如果您来自这些频道，欢迎来到日晷的空间。',
+       '- 亮度: 左侧滑杆。\n- 隐藏或显示时钟设置: 按黑色区域。\n- 全屏: 按左上方。返回普通屏幕: 按右上方。',
+       'UNION，基础版\nPILOT，主页\nDATE，日历',
+       COPY_TEXT]},
+  ur:{t:'کہاوتیں',w:'خوش آمدید۔ یہ دھوپ گھڑی ہے۔ نیچے سے سوال منتخب کریں۔',
+    q:['دھوپ گھڑی کے بارے میں','استعمال کیسے کریں','ہاں کہنا','YTB / INSTAGRAM','ترتیبات','MENU','Copyright'],
+    a:['وقت کے چکروں کا بصری نمونہ۔',
+       'دھوپ گھڑی کا استعمال اپنی ذمہ داری پر ہے۔ مواد 18+ ہے۔\n\nدھوپ گھڑی ایک فنی منصوبہ ہے۔ سائٹ طبی، نفسیاتی، مالی یا کوئی اور مشورہ نہیں دیتی۔ استعمال، دیکھنے کی مدت اور اس کے بعد کے عمل کا فیصلہ صرف زائر کا ہے۔\n\nانتظامیہ اس سائٹ کے مواد کی بنیاد پر زائر کے فیصلوں کی ذمہ دار نہیں ہے۔ صفحہ کسی بھی لمحے چھوڑا جا سکتا ہے۔',
+       'ہاں بٹن کے نیچے مجموعہ آپ کے اشارے کو یاد رکھتا ہے اور دکھاتا ہے کہ ہم کتنے ہیں۔',
+       'اگر آپ ان چینلز سے آئے ہیں تو دھوپ گھڑی کی فضا میں خوش آمدید۔',
+       '- چمک: بائیں طرف سلائیڈر۔\n- گھڑی کی ترتیبات چھپائیں یا دکھائیں: کالے میدان کو دبائیں۔\n- مکمل اسکرین: اوپر بائیں دبائیں۔ عام اسکرین پر واپسی: اوپر دائیں دبائیں۔',
+       'UNION، بنیادی نسخہ\nPILOT، مرکزی صفحہ\nDATE، تقویم',
+       COPY_TEXT]},
+  hi:{t:'कहावतें',w:'स्वागत है। यह धूप घड़ी है। नीचे प्रश्न चुनें।',
+    q:['धूप घड़ी के बारे में','कैसे उपयोग करें','हाँ कहना','YTB / INSTAGRAM','सेटिंग','MENU','Copyright'],
+    a:['समय के चक्रों का दृश्य मॉडल।',
+       'धूप घड़ी का उपयोग अपनी ज़िम्मेदारी पर है। सामग्री 18+ है।\n\nधूप घड़ी एक कलात्मक परियोजना है। साइट चिकित्सा, मनोवैज्ञानिक, वित्तीय या कोई अन्य सलाह नहीं देती। उपयोग, देखने की अवधि और उसके बाद की क्रिया का निर्णय केवल आगंतुक का है।\n\nप्रशासन इस साइट की सामग्री के आधार पर आगंतुक के निर्णयों के लिए ज़िम्मेदार नहीं है। पृष्ठ किसी भी क्षण छोड़ा जा सकता है।',
+       'हाँ बटन के नीचे का योग आपके संकेत को याद रखता है और दिखाता है कि हम कितने हैं।',
+       'यदि आप इन चैनलों से आए हैं, तो धूप घड़ी के स्थान में स्वागत है।',
+       '- चमक: बाईं ओर स्लाइडर।\n- घड़ी की सेटिंग छिपाएँ या दिखाएँ: काले क्षेत्र को दबाएँ।\n- पूर्ण स्क्रीन: ऊपर बाईं ओर दबाएँ। सामान्य स्क्रीन पर लौटें: ऊपर दाईं ओर दबाएँ।',
+       'UNION, मूल संस्करण\nPILOT, मुख्य पृष्ठ\nDATE, कैलेंडर',
+       COPY_TEXT]},
+  pt:{t:'Provérbios',w:'Bem-vindo. Este é o Relógio de sol. Escolha uma pergunta abaixo.',
+    q:['Sobre o Relógio de sol','Como usar','Dizer SIM','YTB / INSTAGRAM','Configurações','MENU','Copyright'],
+    a:['Um modelo visual dos ciclos do tempo.',
+       'O uso do Relógio de sol é da própria responsabilidade. Conteúdo 18+.\n\nO Relógio de sol é um projeto artístico. O site não dá conselhos médicos, psicológicos, financeiros ou outros. A decisão sobre o uso, a duração da visualização e a ação depois pertence só ao visitante.\n\nA administração não é responsável pelas decisões do visitante com base no conteúdo deste site. A página pode ser deixada a qualquer momento.',
+       'O total sob o botão SIM lembra o seu gesto e mostra quantos somos.',
+       'Se veio destes canais, bem-vindo ao espaço do Relógio de sol.',
+       '- Brilho: o cursor à esquerda.\n- Ocultar ou mostrar as configurações do relógio: pressione o campo preto.\n- Tela cheia: pressione no canto superior esquerdo. Voltar à tela normal: pressione no canto superior direito.',
+       'UNION, a versão base\nPILOT, a página inicial\nDATE, o calendário',
+       COPY_TEXT]},
+  es:{t:'Proverbios',w:'Bienvenido. Este es el Reloj de sol. Elige una pregunta abajo.',
+    q:['Sobre el Reloj de sol','Cómo usar','Decir SÍ','YTB / INSTAGRAM','Ajustes','MENU','Copyright'],
+    a:['Un modelo visual de los ciclos del tiempo.',
+       'El uso del Reloj de sol es bajo la propia responsabilidad. Contenido 18+.\n\nEl Reloj de sol es un proyecto artístico. El sitio no da consejos médicos, psicológicos, financieros ni otros. La decisión sobre el uso, la duración de la vista y la acción después pertenece solo al visitante.\n\nLa administración no es responsable de las decisiones del visitante basadas en el contenido de este sitio. La página puede dejarse en cualquier momento.',
+       'El total bajo el botón SÍ recuerda tu gesto y muestra cuántos somos.',
+       'Si has venido de estos canales, bienvenido al espacio del Reloj de sol.',
+       '- Brillo: el deslizador a la izquierda.\n- Ocultar o mostrar los ajustes del reloj: presiona el campo negro.\n- Pantalla completa: presiona arriba a la izquierda. Volver a pantalla normal: presiona arriba a la derecha.',
+       'UNION, la versión base\nPILOT, la página principal\nDATE, el calendario',
+       COPY_TEXT]},
+  it:{t:'Proverbi',w:'Benvenuto. Questa è la Meridiana. Scegli una domanda sotto.',
+    q:['Sulla Meridiana','Come usare','Dire SÌ','YTB / INSTAGRAM','Impostazioni','MENU','Copyright'],
+    a:['Un modello visivo dei cicli del tempo.',
+       'L\'uso della Meridiana è sotto la propria responsabilità. Contenuto 18+.\n\nLa Meridiana è un progetto artistico. Il sito non dà consigli medici, psicologici, finanziari o altri. La decisione sull\'uso, la durata della visione e l\'azione dopo appartiene solo al visitatore.\n\nL\'amministrazione non è responsabile delle decisioni del visitatore basate sul contenuto di questo sito. La pagina può essere lasciata in qualsiasi momento.',
+       'Il totale sotto il pulsante SÌ ricorda il tuo gesto e mostra quanti siamo.',
+       'Se sei arrivato da questi canali, benvenuto nello spazio della Meridiana.',
+       '- Luminosità: il cursore a sinistra.\n- Nascondere o mostrare le impostazioni dell\'orologio: premi il campo nero.\n- Schermo intero: premi in alto a sinistra. Tornare allo schermo normale: premi in alto a destra.',
+       'UNION, la versione base\nPILOT, la pagina principale\nDATE, il calendario',
+       COPY_TEXT]},
+  fr:{t:'Proverbes',w:'Bienvenue. Ceci est le Cadran solaire. Choisissez une question ci-dessous.',
+    q:['À propos du Cadran solaire','Comment utiliser','Dire OUI','YTB / INSTAGRAM','Réglages','MENU','Copyright'],
+    a:['Un modèle visuel des cycles du temps.',
+       'L\'utilisation du Cadran solaire se fait sous sa propre responsabilité. Contenu 18+.\n\nLe Cadran solaire est un projet artistique. Le site ne donne aucun conseil médical, psychologique, financier ou autre. La décision concernant l\'utilisation, la durée de visionnage et l\'action ensuite appartient au seul visiteur.\n\nL\'administration n\'est pas responsable des décisions du visiteur fondées sur le contenu de ce site. La page peut être quittée à tout moment.',
+       'Le total sous le bouton OUI se souvient de votre geste et montre combien nous sommes.',
+       'Si vous êtes venu de ces chaînes, bienvenue dans l\'espace du Cadran solaire.',
+       '- Luminosité : le curseur à gauche.\n- Masquer ou montrer les réglages de l\'horloge : appuyez sur le champ noir.\n- Plein écran : appuyez en haut à gauche. Revenir à l\'écran normal : appuyez en haut à droite.',
+       'UNION, la version de base\nPILOT, la page d\'accueil\nDATE, le calendrier',
+       COPY_TEXT]},
+  da:{t:'Ordsprog',w:'Velkommen. Dette er Soluret. Vælg et spørgsmål nedenfor.',
+    q:['Om Soluret','Sådan bruges det','At sige JA','YTB / INSTAGRAM','Indstillinger','MENU','Copyright'],
+    a:['En visuel model af tidens cyklusser.',
+       'Brugen af Soluret sker på eget ansvar. Indhold 18+.\n\nSoluret er et kunstnerisk projekt. Siden giver ingen medicinsk, psykologisk, finansiel eller anden rådgivning. Beslutningen om brug, seertid og handling derefter tilhører kun den besøgende.\n\nAdministrationen er ikke ansvarlig for den besøgendes beslutninger på grundlag af indholdet på denne side. Siden kan forlades når som helst.',
+       'Totalen under JA-knappen husker din gestus og viser, hvor mange vi er.',
+       'Hvis du er kommet fra disse kanaler, velkommen til Solurets rum.',
+       '- Lysstyrke: skyderen til venstre.\n- Skjul eller vis urindstillingerne: tryk på det sorte felt.\n- Fuld skærm: tryk øverst til venstre. Tilbage til normal skærm: tryk øverst til højre.',
+       'UNION, basisversionen\nPILOT, forsiden\nDATE, kalenderen',
+       COPY_TEXT]},
+  de:{t:'Sprichwörter',w:'Willkommen. Dies ist die Sonnenuhr. Wählen Sie eine Frage unten.',
+    q:['Über die Sonnenuhr','Wie benutzen','JA sagen','YTB / INSTAGRAM','Einstellungen','MENU','Copyright'],
+    a:['Ein visuelles Modell der Zyklen der Zeit.',
+       'Die Benutzung der Sonnenuhr geschieht auf eigene Verantwortung. Inhalt 18+.\n\nDie Sonnenuhr ist ein künstlerisches Projekt. Die Seite gibt keinen medizinischen, psychologischen, finanziellen oder anderen Rat. Die Entscheidung über Benutzung, Sehdauer und Handeln danach gehört allein dem Besucher.\n\nDie Verwaltung ist nicht verantwortlich für Entscheidungen des Besuchers auf Grundlage des Inhalts dieser Seite. Die Seite kann jederzeit verlassen werden.',
+       'Die Summe unter der JA-Taste erinnert sich an Ihre Geste und zeigt, wie viele wir sind.',
+       'Wenn Sie von diesen Kanälen gekommen sind, willkommen im Raum der Sonnenuhr.',
+       '- Helligkeit: der Regler links.\n- Uhreinstellungen verbergen oder zeigen: drücken Sie das schwarze Feld.\n- Vollbild: drücken Sie oben links. Zurück zum normalen Bildschirm: drücken Sie oben rechts.',
+       'UNION, die Basisversion\nPILOT, die Startseite\nDATE, der Kalender',
+       COPY_TEXT]}
+  };
+
+  let lang = 'en';
+  const brandHTML = () => '<div class="notranslate" translate="no" dir="auto">' + I18N[lang].name + '</div>';
 
   const left = document.getElementById('left');
   const stage = document.getElementById('stage');
@@ -120,6 +360,13 @@
   const dateLayer = document.getElementById('dateLayer');
   const botBox = document.getElementById('botBox');
   const botMsgs = document.getElementById('botMsgs');
+  const botQuick = document.getElementById('botQuick');
+  const botTitle = document.getElementById('botTitle');
+  const langBox = document.getElementById('langBox');
+  const yesTitle = document.getElementById('yesTitle');
+  const yesWelcome = document.getElementById('yesWelcome');
+  const yesActionBtn = document.getElementById('yesActionBtn');
+  const yesCount = document.getElementById('yesCount');
   const orbs = {
     sec: document.getElementById('orbSec'),
     min: document.getElementById('orbMin'),
@@ -135,6 +382,24 @@
   let pulseMoving = false;
   let pulseStart = 0;
   let dateLayerOn = false;
+  let yesTotal = 0, yesLocked = false;
+  try { yesTotal = parseInt(localStorage.getItem('sw_yes_count') || '0', 10) || 0; } catch(e) {}
+
+  function renderYes() {
+    const Y = I18N[lang].yes;
+    yesTitle.textContent = Y.t;
+    yesWelcome.textContent = Y.w;
+    yesActionBtn.textContent = Y.y;
+    yesCount.textContent = Y.total + ': ' + yesTotal;
+  }
+  yesActionBtn.onclick = e => {
+    e.stopPropagation();
+    if (yesLocked) return;
+    yesLocked = true; yesActionBtn.disabled = true;
+    yesTotal++;
+    try { localStorage.setItem('sw_yes_count', String(yesTotal)); } catch(err) {}
+    renderYes();
+  };
 
   function menuHTML() {
     return '<div class="gap"></div><div class="menu">' +
@@ -156,7 +421,7 @@
       if (k === 'pulse') on = pulseMoving;
       else if (k === 'date') on = dateLayerOn;
       else on = show[k];
-      return '<button class="cBtn' + (on ? ' on' : '') + '" data-k="' + k + '">' + k.toUpperCase() + '</button>';
+      return '<button class="cBtn' + (on ? ' on' : '') + '" data-k="' + k + '">' + I18N[lang].btn[k] + '</button>';
     }).join('');
     cycleBtns.querySelectorAll('.cBtn').forEach(b => {
       b.onclick = e => {
@@ -175,51 +440,96 @@
     });
   }
 
+  function addMsg(text, cls) {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    botMsgs.appendChild(d);
+    botMsgs.scrollTop = botMsgs.scrollHeight;
+  }
+
+  function renderBot() {
+    const B = BOT_I18N[lang];
+    botTitle.textContent = B.t;
+    botMsgs.innerHTML = '';
+    addMsg(B.w, 'bBot');
+    botQuick.innerHTML = '';
+    B.q.forEach((q, i) => {
+      const b = document.createElement('button');
+      b.className = 'bQ';
+      b.textContent = q;
+      b.onclick = e => {
+        e.stopPropagation();
+        b.classList.add('opened');
+        addMsg(q, 'bUser');
+        setTimeout(() => addMsg(B.a[i], 'bBot'), 300);
+      };
+      botQuick.appendChild(b);
+    });
+  }
+
+  function bindTranslate() {
+    const tb = document.getElementById('translateBtn');
+    if (tb) tb.onclick = e => {
+      e.stopPropagation();
+      langBox.classList.toggle('show');
+    };
+  }
+
   function render() {
+    document.getElementById('signature').textContent = SIGN_I18N[lang];
     panel.classList.toggle('show', page === 'UNION' || page === 'DATE');
     if (page === 'PREMIERE') {
+      const P = PREM_I18N[lang];
       left.innerHTML =
-        '<div class="small">Welcome to the Premiere</div>' +
-        '<div>SOLAR WATCH</div>' +
+        '<div class="small">' + P.w + '</div>' +
+        brandHTML() +
         '<div class="gap"></div>' +
-        '<div class="small">00:00 1 January 2027</div>' +
+        '<button id="translateBtn" class="' + (lang !== 'en' ? 'on' : '') + '">TRANSLATE</button>' +
+        '<div class="small">' + P.d + '</div>' +
+        '<div class="small">' + P.wish + '</div>' +
         '<div class="gap"></div>' +
-        '<div class="small">Time remaining</div>' +
+        '<div class="small">' + P.r + '</div>' +
         '<div class="small" id="countDown"></div>' +
         '<button id="copyBtn" class="pilotCopy">© copyright</button>';
+      bindTranslate();
       bindCommon();
       tickCount();
     } else if (page === 'PILOT') {
       left.innerHTML =
-        '<div class="small">Welcome to</div>' +
-        '<div>SOLAR WATCH</div>' +
-        '<div class="small">since 2027</div>' +
+        '<div class="small">' + W_I18N[lang][0] + '</div>' +
+        brandHTML() +
+        '<div class="small">' + W_I18N[lang][1] + '</div>' +
         '<div class="gap"></div>' +
         '<div class="gap"></div>' +
-        '<button id="setupBtn">SETUP</button>' +
+        '<button id="translateBtn" class="' + (lang !== 'en' ? 'on' : '') + '">TRANSLATE</button>' +
+        '<button id="setupBtn">' + I18N[lang].setup + '</button>' +
         '<button id="copyBtn" class="pilotCopy">© copyright</button>';
+      bindTranslate();
       document.getElementById('setupBtn').onclick = () => { page = 'UNION'; render(); };
       bindCommon();
     } else if (page === 'UNION') {
       left.innerHTML =
-        '<div>SOLAR WATCH</div><div class="small">Online official</div><div class="gap"></div>' +
+        brandHTML() + '<div class="small">Online official</div><div class="gap"></div>' +
         sliderHTML() +
-        '<div class="gap"></div><button id="yesBtn">To say YES</button>' +
+        '<div class="gap"></div><button id="yesBtn">' + I18N[lang].yes.t + '</button>' +
         menuHTML() +
-        '<button id="proverbBtn">Proverbs</button>' +
+        '<button id="proverbBtn">' + BOT_I18N[lang].t + '</button>' +
         '<button id="copyBtn">© copyright</button>';
       document.getElementById('yesBtn').onclick = e => { e.stopPropagation(); document.getElementById('yesBox').classList.toggle('show'); };
       document.getElementById('proverbBtn').onclick = e => { e.stopPropagation(); botBox.classList.toggle('show'); };
       bindCommon();
     } else {
       left.innerHTML =
-        '<div>SOLAR WATCH</div><div class="small">Online official</div><div class="gap"></div>' +
+        brandHTML() + '<div class="small">Online official</div><div class="gap"></div>' +
         sliderHTML() +
         menuHTML() +
         '<button id="copyBtn">© copyright</button>';
       bindCommon();
     }
     renderPanel();
+    renderBot();
+    renderYes();
   }
 
   function bindCommon() {
@@ -232,55 +542,24 @@
     if (cb) cb.onclick = e => { e.stopPropagation(); document.getElementById('copyBox').classList.toggle('show'); };
   }
 
+  document.querySelectorAll('#langPairs button').forEach(b => {
+    b.classList.toggle('on', b.dataset.lang === lang);
+    b.onclick = e => {
+      e.stopPropagation();
+      lang = b.dataset.lang;
+      document.querySelectorAll('#langPairs button').forEach(x =>
+        x.classList.toggle('on', x.dataset.lang === lang));
+      langBox.classList.remove('show');
+      render();
+    };
+  });
+
   document.querySelectorAll('[data-close]').forEach(b => {
     b.onclick = e => { e.stopPropagation(); document.getElementById(b.dataset.close).classList.remove('show'); };
   });
   document.querySelectorAll('.box').forEach(b => {
     b.addEventListener('click', e => e.stopPropagation());
   });
-
-  function addMsg(text, cls) {
-    const d = document.createElement('div');
-    d.className = cls;
-    d.textContent = text;
-    botMsgs.appendChild(d);
-    botMsgs.scrollTop = botMsgs.scrollHeight;
-  }
-
-  function botAnswer(q) {
-    const t = q.toLowerCase();
-    if (t.includes('about solar watch')) return 'A visual model of the cycles of time.';
-    if (t.includes('how use')) return 'The use of SOLAR Watch is undertaken at one\'s own responsibility. Content 18+.\n\nSOLAR Watch is an artistic project. The site offers no medical, psychological, financial, or other counsel. The decision concerning use, duration of viewing, and action thereafter rests solely with the visitor.\n\nThe administration bears no responsibility for decisions taken by the visitor upon the basis of the content of this site. The page may be left at any moment.';
-    if (t.includes('to say yes')) return 'The total beneath the YES button remembers your gesture and shows how many of us there are.';
-    if (t.includes('ytb') || t.includes('instagram')) return 'If you have arrived from these channels, welcome to the space of SOLAR Watch.';
-    if (t.includes('setting')) return '- Brightness: the slider on the left.\n- Hide or show the clock settings: press the black field.\n- Full screen: press at the top left. To return to normal screen: press at the top right.';
-    if (t.includes('menu')) return 'UNION, the base version\nPILOT, the home page\nDATE, the calendar';
-    if (t.includes('copyright')) return '© 2026\nhttp://spacewatchbank.eu.org All content, design, code, concept, and the name SOLAR Watch belong to the author.';
-    return 'SOLAR Watch, online official. The dot. The orbit. The silence. The site simply is.';
-  }
-
-  document.querySelectorAll('.bQ').forEach(b => {
-    b.addEventListener('click', e => {
-      e.stopPropagation();
-      b.classList.add('opened');
-      addMsg(b.textContent, 'bUser');
-      setTimeout(() => addMsg(botAnswer(b.getAttribute('data-q')), 'bBot'), 300);
-    });
-  });
-
-  let yesTotal = 0, yesLocked = false;
-  try { yesTotal = parseInt(localStorage.getItem('sw_yes_count') || '0', 10) || 0; } catch(e) {}
-  const yesCount = document.getElementById('yesCount');
-  const yesActionBtn = document.getElementById('yesActionBtn');
-  yesCount.textContent = 'Total YES: ' + yesTotal;
-  yesActionBtn.onclick = e => {
-    e.stopPropagation();
-    if (yesLocked) return;
-    yesLocked = true; yesActionBtn.disabled = true;
-    yesTotal++;
-    try { localStorage.setItem('sw_yes_count', String(yesTotal)); } catch(err) {}
-    yesCount.textContent = 'Total YES: ' + yesTotal;
-  };
 
   let timeOffset = 0, moonPhaseServer = null;
   async function syncInternet() {
@@ -303,14 +582,18 @@
     const diff = openTime - nowSynced().getTime();
     if (diff <= 0) { page = 'PILOT'; render(); return; }
     const s = Math.floor(diff / 1000);
+    const u = PREM_I18N[lang].u;
     const parts = [
-      [Math.floor(s / 86400), 'day'],
-      [Math.floor(s % 86400 / 3600), 'hour'],
-      [Math.floor(s % 3600 / 60), 'minute'],
-      [s % 60, 'second']
+      [Math.floor(s / 86400), u[0], u[1]],
+      [Math.floor(s % 86400 / 3600), u[2], u[3]],
+      [Math.floor(s % 3600 / 60), u[4], u[5]],
+      [s % 60, u[6], u[7]]
     ];
     const el = document.getElementById('countDown');
-    if (el) el.innerHTML = parts.map(p => p[0] + ' ' + p[1] + (p[0] === 1 ? '' : 's')).join('<br>');
+    if (el) el.innerHTML = parts.map(p =>
+      '<span class="num' + (p[0] === 0 ? ' zero' : '') + '">' + p[0] + '</span> ' +
+      (p[0] === 1 ? p[1] : p[2])
+    ).join('<br>');
   }
   setInterval(tickCount, 250);
 
