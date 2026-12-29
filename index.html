@@ -18,15 +18,15 @@
   #left #copyBtn.pilotCopy { position:absolute; left:24px; bottom:24px; }
   #left .menu button { display:block; margin:6px 0; font-size:22px; }
   #left input[type=range] { width:180px; max-width:100%; -webkit-appearance:none; appearance:none; height:14px; background:transparent; cursor:pointer; }
-  #left input[type=range]::-webkit-slider-runnable-track { height:1px; background:#888; }
-  #left input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:#888; margin-top:-6.5px; }
-  #left input[type=range]::-moz-range-track { height:1px; background:#888; }
-  #left input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#888; border:0; }
+  #left input[type=range]::-webkit-slider-runnable-track { height:1px; background:#4d4d4d; }
+  #left input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:#4d4d4d; margin-top:-6.5px; }
+  #left input[type=range]::-moz-range-track { height:1px; background:#4d4d4d; }
+  #left input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#4d4d4d; border:0; }
   #right { width:70%; height:100%; height:100dvh; position:relative; background:#000; overflow:hidden; }
   #stage { position:absolute; inset:0; background:#000; }
-  #dot, .orbX { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#555; width:0; height:0; }
-  #dot { box-shadow:0 0 10px 2px rgba(85,85,85,.6); z-index:5; }
-  .orbX { box-shadow:0 0 10px 2px rgba(85,85,85,.6); z-index:10; display:none; }
+  #dot, .orbX { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; background:#4d4d4d; width:0; height:0; }
+  #dot { box-shadow:0 0 10px 2px rgba(77,77,77,.6); z-index:5; }
+  .orbX { box-shadow:0 0 10px 2px rgba(77,77,77,.6); z-index:10; display:none; }
   #dateLayer { position:absolute; z-index:12; display:none; color:#888; font-family:monospace; font-size:14px; letter-spacing:2px; white-space:nowrap; transform:translateY(-50%); }
   #hit { position:absolute; inset:0; z-index:15; background:transparent; }
   #panel { position:absolute; left:50%; bottom:30%; transform:translateX(-50%); display:none; z-index:20; width:auto; max-width:96%; }
@@ -144,7 +144,7 @@
   }
 
   function sliderHTML() {
-    return '<input id="brightRange" type="range" min="-30" max="30" value="' + brightness + '">';
+    return '<input id="brightRange" type="range" min="-30" max="50" value="' + brightness + '">';
   }
 
   function renderPanel() {
@@ -193,6 +193,8 @@
       left.innerHTML =
         '<div class="small">Welcome to</div>' +
         '<div>SOLAR WATCH</div>' +
+        '<div class="small">since 2027</div>' +
+        '<div class="gap"></div>' +
         '<div class="gap"></div>' +
         '<button id="setupBtn">SETUP</button>' +
         '<button id="copyBtn" class="pilotCopy">© copyright</button>';
@@ -251,7 +253,7 @@
     if (t.includes('how use')) return 'The use of SOLAR Watch is undertaken at one\'s own responsibility. Content 18+.\n\nSOLAR Watch is an artistic project. The site offers no medical, psychological, financial, or other counsel. The decision concerning use, duration of viewing, and action thereafter rests solely with the visitor.\n\nThe administration bears no responsibility for decisions taken by the visitor upon the basis of the content of this site. The page may be left at any moment.';
     if (t.includes('to say yes')) return 'The total beneath the YES button remembers your gesture and shows how many of us there are.';
     if (t.includes('ytb') || t.includes('instagram')) return 'If you have arrived from these channels, welcome to the space of SOLAR Watch.';
-    if (t.includes('setting')) return 'Brightness, the slider at the left.\nTo hide or to show the settings, a press upon the black field.';
+    if (t.includes('setting')) return '- Brightness: the slider on the left.\n- Hide or show the clock settings: press the black field.\n- Full screen: press at the top left. To return to normal screen: press at the top right.';
     if (t.includes('menu')) return 'UNION, the base version\nPILOT, the home page\nDATE, the calendar';
     if (t.includes('copyright')) return '© 2026\nhttp://spacewatchbank.eu.org All content, design, code, concept, and the name SOLAR Watch belong to the author.';
     return 'SOLAR Watch, online official. The dot. The orbit. The silence. The site simply is.';
@@ -352,10 +354,7 @@
     const cx = rect.width / 2, cy = rect.height / 2;
     const dt = nowSynced();
 
-    let pulseValue = 75;
-    if (page === 'DATE') pulseValue = 50;
-
-    const g = Math.max(0, Math.min(255, Math.round(85 * (pulseValue / 50) * (1 + brightness / 100))));
+    const g = Math.max(0, Math.min(255, Math.round(255 * 0.30 * (1 + brightness / 100))));
     const c = 'rgb(' + g + ',' + g + ',' + g + ')';
 
     let dotSize = baseSize;
